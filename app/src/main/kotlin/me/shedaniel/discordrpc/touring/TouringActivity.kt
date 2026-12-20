@@ -26,6 +26,7 @@ import kotlinx.coroutines.withContext
 import me.shedaniel.discordrpc.R
 import me.shedaniel.discordrpc.graph
 import me.shedaniel.discordrpc.sources.TouringProgressSnapshot
+import me.shedaniel.discordrpc.service.PresenceService
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -183,7 +184,16 @@ class TouringActivity : FragmentActivity() {
                     startLocationUpdates()
                     readyNavigator.startGuidance()
                     refreshProgress()
-                    progressText.text = "Navigating to $destination."
+                    if (graph.tokens.token.value.isNullOrBlank()) {
+                        progressText.text = "Navigation started. Sign in from the home screen to publish your Discord presence."
+                    } else {
+                        graph.settingsStore.update { it.copy(enabled = true) }
+                        if (PresenceService.start(this@TouringActivity)) {
+                            progressText.text = "Navigating to $destination. Discord presence sharing is enabled."
+                        } else {
+                            progressText.text = "Navigation started, but Discord's background service could not start."
+                        }
+                    }
                 } else {
                     progressText.text = "Could not calculate the route: $status"
                 }
