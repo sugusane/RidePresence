@@ -36,7 +36,8 @@
 
         <activity
             android:name=".touring.TouringActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
         <activity
             android:name=".MainActivity"
