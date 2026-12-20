@@ -18,6 +18,7 @@ import com.google.android.libraries.navigation.NavigationFragment
 import com.google.android.libraries.navigation.Navigator
 import com.google.android.libraries.navigation.RoadSnappedLocationProvider
 import com.google.android.libraries.navigation.RoutingOptions
+import com.google.android.libraries.navigation.TermsAndConditionsCheckOption
 import com.google.android.libraries.navigation.Waypoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -119,20 +120,24 @@ class TouringActivity : FragmentActivity() {
     private fun initializeNavigation() {
         if (navigator != null || !hasFineLocationPermission()) return
         progressText.text = "Initializing Google Navigation…"
-        NavigationApi.getNavigator(this, object : NavigationApi.NavigatorListener {
-            override fun onNavigatorReady(readyNavigator: Navigator) {
-                navigator = readyNavigator
-                navigationFragment.getMapAsync { map ->
-                    map.followMyLocation(CameraPerspective.TILTED)
+        NavigationApi.getNavigator(
+            this,
+            object : NavigationApi.NavigatorListener {
+                override fun onNavigatorReady(readyNavigator: Navigator) {
+                    navigator = readyNavigator
+                    navigationFragment.getMapAsync { map ->
+                        map.followMyLocation(CameraPerspective.TILTED)
+                    }
+                    pendingDestination?.let(::resolveDestination)
+                        ?: run { progressText.text = "Enter a destination and start your ride." }
                 }
-                pendingDestination?.let(::resolveDestination)
-                    ?: run { progressText.text = "Enter a destination and start your ride." }
-            }
 
-            override fun onError(errorCode: Int) {
-                progressText.text = "Google Navigation error ($errorCode). Check the API key, billing and location permission."
-            }
-        })
+                override fun onError(errorCode: Int) {
+                    progressText.text = "Google Navigation error ($errorCode). Check the API key, billing, location permission and Navigation terms."
+                }
+            },
+            TermsAndConditionsCheckOption.ENABLED,
+        )
     }
 
     private fun resolveDestination(destination: String) {
@@ -161,13 +166,14 @@ class TouringActivity : FragmentActivity() {
             }
 
             progressText.text = "Calculating motorcycle route…"
-            val routeFuture = navigator?.setDestination(waypoint, routingOptions)
-            if (routeFuture == null) {
+            val readyNavigator = navigator
+            if (readyNavigator == null) {
                 progressText.text = "Navigation is not ready. Try again."
                 return@launch
             }
 
-            routeFuture.setOnResultListener { status ->
+            readyNavigator.setDestination(waypoint, routingOptions) { routeDescription ->
+                val status = routeDescription.routeStatus
                 if (status == Navigator.RouteStatus.OK) {
                     currentDestination = destination
                     pendingDestination = null
@@ -175,7 +181,7 @@ class TouringActivity : FragmentActivity() {
                     touringSourceStarted = false
                     registerNavigationListeners()
                     startLocationUpdates()
-                    navigator?.startGuidance()
+                    readyNavigator.startGuidance()
                     refreshProgress()
                     progressText.text = "Navigating to $destination."
                 } else {
