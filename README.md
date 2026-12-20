@@ -60,7 +60,8 @@ app\build\outputs\apk\debug\app-debug.apk
 3. Sign in using the inherited Orbit account flow and enable presence sharing on the home screen.
 4. Open **Start motorcycle touring**, enter a destination, and grant precise location permission.
 5. Accept Google's Navigation SDK terms when prompted.
-6. Start navigation. The app displays current location, reached/total distance, remaining distance, percentage and ETA. The touring Rich Presence also appends the currently playing media track when available.
+6. For more reliable navigation while the screen is off, open Android **App info → Permissions → Location** and choose **Allow all the time** when available. Google recommends this for background navigation accuracy on Android 14 and later. The Navigation SDK contributes the background-location permission through manifest merging, but the user still controls whether it is granted.
+7. Start navigation. The app displays current location, reached/total distance, remaining distance, percentage and ETA. The touring Rich Presence also appends the currently playing media track when available.
 
 The app does not collect or send a live-map URL. Location labels and route state are held locally and placed into the Discord activity while a touring session is active. Remember that Discord activity visibility depends on your Discord privacy and server settings.
 
