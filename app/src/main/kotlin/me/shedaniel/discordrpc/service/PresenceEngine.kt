@@ -21,6 +21,7 @@ import me.shedaniel.discordrpc.core.model.MediaSignal
 import me.shedaniel.discordrpc.core.model.PauseReason
 import me.shedaniel.discordrpc.core.model.PresenceActivity
 import me.shedaniel.discordrpc.core.model.Signal
+import me.shedaniel.discordrpc.core.model.TOURING_PACKAGE_NAME
 import me.shedaniel.discordrpc.core.rules.RuleSet
 import me.shedaniel.discordrpc.core.rules.RulesEngine
 import me.shedaniel.discordrpc.core.settings.AppSettings
@@ -228,6 +229,10 @@ class PresenceEngine(
                 } else pausedAt.remove(m.id)
                 out += m
             } else {
+                if (sig is me.shedaniel.discordrpc.core.model.AppSignal && sig.packageName == TOURING_PACKAGE_NAME) {
+                    out += sig
+                    continue
+                }
                 if (!s.foreground.enabled) continue
                 out += sig
             }
