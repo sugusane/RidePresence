@@ -23,7 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.shedaniel.discordrpc.R
-import me.shedaniel.discordrpc.core.model.graph
+import me.shedaniel.discordrpc.graph
 import me.shedaniel.discordrpc.sources.TouringProgressSnapshot
 import java.text.SimpleDateFormat
 import java.util.Date
