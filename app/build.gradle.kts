@@ -28,7 +28,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "me.shedaniel.discordrpc"
+        applicationId = "dev.sugusane.ridepresence"
         minSdk = 31
         targetSdk = 36
         versionCode = appVersionCode
