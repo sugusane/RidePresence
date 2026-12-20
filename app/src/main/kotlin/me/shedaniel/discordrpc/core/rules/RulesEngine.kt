@@ -10,12 +10,7 @@ import me.shedaniel.discordrpc.core.model.PresenceButton
 import me.shedaniel.discordrpc.core.model.Signal
 import me.shedaniel.discordrpc.core.model.SignalOrigin
 
-/**
- * Pure function from (rules, signals) to activities. Rules are ordered by priority (first wins).
- * Each signal is consumed by at most one rule; each rule produces at most one activity.
- */
 object RulesEngine {
-
     data class Match(val rule: Rule, val signal: Signal?)
 
     fun matches(trigger: Trigger, signal: Signal): Boolean = when (trigger) {
@@ -32,7 +27,6 @@ object RulesEngine {
         Trigger.Always -> false
     }
 
-    /** Signals sorted so the most relevant come first: playing media, then newest. */
     private fun rank(signals: List<Signal>): List<Signal> = signals.sortedWith(
         compareByDescending<Signal> { (it as? MediaSignal)?.playing ?: true }.thenByDescending { it.since }
     )
@@ -49,18 +43,24 @@ object RulesEngine {
             out += Match(rule, s)
         }
         if (out.isNotEmpty()) return out
-        // "Always" rules are fallbacks: only used when nothing else matched.
         return rules.filter { it.enabled && it.trigger is Trigger.Always }.take(max).map { Match(it, null) }
     }
 
     fun values(signal: Signal?, appName: String?): Map<String, String?> = buildMap {
         put("app", appName ?: signal?.appLabel)
-        if (signal is MediaSignal) {
-            put("title", signal.title)
-            put("artist", signal.artist)
-            put("album", signal.album)
-            put("device", signal.deviceName)
-            put("kind", signal.kind.name.lowercase())
+        when (signal) {
+            is MediaSignal -> {
+                put("title", signal.title)
+                put("artist", signal.artist)
+                put("album", signal.album)
+                put("device", signal.deviceName)
+                put("kind", signal.kind.name.lowercase())
+            }
+            is AppSignal -> {
+                put("details", signal.presenceDetails)
+                put("state", signal.presenceState)
+            }
+            null -> Unit
         }
     }
 
@@ -71,10 +71,6 @@ object RulesEngine {
         null -> ActivityType.PLAYING
     }
 
-    /**
-     * Render a template against a signal. [appName] is the user's display-name override, if any.
-     * Returns null if the rendered name would be empty (Discord rejects that).
-     */
     fun render(rule: Rule, signal: Signal?, appName: String?, nowMs: Long): PresenceActivity? {
         val t = rule.template
         val v = values(signal, appName)
@@ -115,7 +111,6 @@ object RulesEngine {
 
         var large = image(t.largeImage, t.largeImageUrl)
         var small = image(t.smallImage, t.smallImageUrl)
-        // Don't show the same icon twice.
         if (small is ImageRef.AppIcon && large is ImageRef.AppIcon && small == large) small = null
 
         return PresenceActivity(

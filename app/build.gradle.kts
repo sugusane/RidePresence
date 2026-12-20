@@ -6,27 +6,34 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Versioning: CI passes -PappVersionName (from the git tag) and -PappVersionCode (commit count).
 val appVersionName = (findProperty("appVersionName") as String?) ?: "0.0.0-dev"
 val appVersionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 1
 
-// Release signing: either keystore.properties (local) or ORBIT_* env vars (CI).
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
 fun signingValue(key: String, env: String): String? = keystoreProps.getProperty(key) ?: System.getenv(env)
 
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val mapsApiKey = localProps.getProperty("MAPS_API_KEY")
+    ?: System.getenv("MAPS_API_KEY")
+    ?: "DEFAULT_API_KEY"
+
 android {
     namespace = "me.shedaniel.discordrpc"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "me.shedaniel.discordrpc"
+        applicationId = "dev.sugusane.ridepresence"
         minSdk = 31
         targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
     signingConfigs {
@@ -38,6 +45,15 @@ android {
                 keyAlias = signingValue("keyAlias", "ORBIT_KEY_ALIAS")
                 keyPassword = signingValue("keyPassword", "ORBIT_KEY_PASSWORD")
             }
+        }
+    }
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = false
         }
     }
 
@@ -54,6 +70,7 @@ android {
         }
     }
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -81,6 +98,9 @@ kotlin {
 }
 
 dependencies {
+    implementation("com.google.android.libraries.navigation:navigation:8.0.0")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

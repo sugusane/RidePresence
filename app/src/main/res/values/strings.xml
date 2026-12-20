@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Orbit</string>
+    <string name="app_name">RidePresence</string>
+    <string name="home_start_touring">Start motorcycle touring</string>
 
     <!-- Activity verbs (%1$s = activity name) -->
     <string name="verb_playing">Playing %1$s</string>

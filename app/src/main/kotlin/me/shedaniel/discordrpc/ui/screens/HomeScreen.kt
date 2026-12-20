@@ -1,5 +1,6 @@
 package me.shedaniel.discordrpc.ui.screens
 
+import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -74,6 +75,7 @@ import me.shedaniel.discordrpc.core.model.SignalOrigin
 import me.shedaniel.discordrpc.graph
 import me.shedaniel.discordrpc.net.Transport
 import me.shedaniel.discordrpc.service.PresenceService
+import me.shedaniel.discordrpc.touring.TouringActivity
 import me.shedaniel.discordrpc.sources.Permissions
 import me.shedaniel.discordrpc.ui.components.AppIcon
 import me.shedaniel.discordrpc.ui.components.Avatar
@@ -180,6 +182,14 @@ fun HomeScreen(contentPadding: PaddingValues, onOpenTab: (Tab) -> Unit) {
                     }
                 }
             }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = { context.startActivity(Intent(context, TouringActivity::class.java)) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        ) {
+            Text(stringResource(R.string.home_start_touring))
         }
 
         Spacer(Modifier.height(20.dp))

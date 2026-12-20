@@ -1,67 +1,78 @@
-<img src="assets/icon.svg" width="72" height="72" alt="">
+# RidePresence
 
-# Orbit
+RidePresence is an Android motorcycle-touring companion based on [Orbit RPC](https://github.com/shedaniel/orbit-rpc). It keeps Orbit's media-session detection (including YouTube Music) and adds in-app Google Navigation SDK routing in motorcycle mode.
 
-Discord Rich Presence for Android. Orbit shows what you're listening to, watching and playing on your Discord profile, built with Jetpack Compose and Material 3 Expressive (Monet colours included).
+## Features in this fork
 
-- **Media**: any app with a media session (Spotify, YouTube Music, YouTube, Netflix, podcast players and so on). It tells music, video and podcasts apart, so you get *Listening to* or *Watching* accordingly, and you can override this per app.
-- **Games and apps**: shows *Playing X* with the app's icon while a game (or any app you pick) is open.
-- **Spotify Connect**: optionally shows Spotify playback happening on other devices (speakers, PC, TV).
-- **Rules**: everything above is a rule you can reorder, edit or add to. A rule sets the trigger, the activity type, each text line (with `{title}`, `{artist}`, `{album}`, `{app}` and `{device}` placeholders, and `[optional sections]`), the images, timestamps, buttons and what the member list shows. A live preview updates as you edit.
-- **Data usage**: see below.
+- YouTube Music metadata from Android Media Sessions: track, artist, album art and playback state.
+- In-app Google Navigation SDK with the `TWO_WHEELER` route mode.
+- Live reached distance, remaining distance, route total, percentage and ETA from Navigation SDK route estimates.
+- Current area label from road-snapped GPS coordinates using Android Geocoder.
+- One touring Rich Presence containing destination/progress and the currently playing track.
+- Local-only touring state. This fork does not upload or host a live map.
 
-## Install
+## Build requirements
 
-Use [Obtainium](https://github.com/ImranR98/Obtainium): add `https://github.com/shedaniel/orbit-rpc` as a GitHub source. Releases are signed with the same key every time. Its SHA-256 certificate fingerprint is:
+- Android Studio with JDK 21.
+- Android SDK Platform 37.
+- A Google Cloud project with **Navigation SDK for Android** enabled and billing configured.
+- A Google Maps Platform API key restricted to the Android app.
 
-```
-D4:43:A6:7D:FE:CA:06:C9:04:7C:34:DA:34:18:DA:46:93:0E:69:49:CB:29:EA:F4:48:47:C6:FC:7F:77:6C:15
-```
+### Configure Google Navigation
 
-You can also download the APK from [Releases](https://github.com/shedaniel/orbit-rpc/releases) directly.
+1. Open the [Google Cloud Console](https://console.cloud.google.com/).
+2. Enable **Navigation SDK for Android** for your project and attach a billing account.
+3. Create an API key. Restrict it to Android apps and the Navigation SDK for Android API.
+4. Add the following property to the root `local.properties` file, without removing the existing `sdk.dir` line:
 
-### Permissions
+   ```properties
+   MAPS_API_KEY=YOUR_RESTRICTED_API_KEY
+   ```
 
-| Permission | Why |
-| --- | --- |
-| Notification access | Lets Orbit read media sessions (what's playing). Notification contents are never read. |
-| Usage access | Lets Orbit see which game or app is in the foreground. Optional. |
-| Notifications | Shows the persistent "what's shared" notification. |
-| Ignore battery optimisations | Stops Android from killing the service. Optional. |
+5. The debug application ID is `dev.sugusane.ridepresence.debug`. Use the debug SHA-1 from:
 
-On Android 13+ a sideloaded app may have notification access greyed out. Open *App info → ⋮ → Allow restricted settings* first.
+   ```powershell
+   .\gradlew.bat signingReport
+   ```
 
-## Data usage
+   Restrict the key to that package name and certificate fingerprint. Do not commit `local.properties` or the API key.
 
-Earlier Android RPC apps keep a full Discord gateway session open all day, receiving every message, typing indicator and presence update from every server you're in. Orbit is built to avoid that:
+The manifest reads `MAPS_API_KEY` through the Gradle manifest placeholder. Without a real key, the project can compile with a placeholder, but Google Navigation cannot initialize on a device.
 
-- **No connection when there's nothing to show.** The gateway connects when an activity appears and disconnects after an idle period (90 s by default).
-- **Transport compression** (`zlib-stream`) on the gateway.
-- **Lean identify.** It asks Discord for no extra events, and falls back automatically if that's rejected.
-- **Resume, don't re-identify.** Reconnects resume the previous session instead of downloading the large READY payload again.
-- **No duplicate or rapid updates.** Identical presences are never re-sent, position-only updates are ignored, and bursts are coalesced and rate-limited.
-- **Everything is cached.** Album art, app icons and uploaded images each cost at most one lookup ever.
-- **Separate Wi-Fi and mobile-data profiles.** Each one decides whether to share at all, and whether to look up album art, upload artwork, resolve app icons, poll Spotify Connect, or stay connected while idle. Orbit can pause while roaming and respects Android's Data Saver.
-- **Metering.** Every request is counted by category and network. The *Data* tab shows 14 days of history and compares Orbit's own count with what Android counted for the app.
+### Build the debug APK
 
-## Spotify Connect (optional)
+From PowerShell:
 
-1. Create an app at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard).
-2. Add the redirect URI `orbit-rpc://spotify-callback` and enable the Web API.
-3. In development mode, add your own Spotify account under *User Management*.
-4. Paste the client ID into *Settings → Spotify Connect* and sign in.
-
-## Notes
-
-- Orbit sets your status through your own account, like a second Discord client. Your token is stored encrypted with the Android Keystore and is only ever sent to Discord. Automating a user account is against Discord's Terms of Service, so use Orbit at your own risk.
-- Activities use a widely used public application ID by default. You can set your own (create an application in the Discord developer portal) in *Settings → Discord → Application ID*.
-
-## Building
-
-```
-./gradlew :app:assembleDebug
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
 ```
 
-Pushing a `v*` tag builds a signed release APK and publishes it to GitHub Releases. The version name comes from the tag and the version code from the commit count. Signing uses the `ORBIT_*` repository secrets, or a local `keystore.properties`.
+APK output:
 
-Google Sans Flex is used under the SIL Open Font License (see `licenses/`).
+```
+app\build\outputs\apk\debug\app-debug.apk
+```
+
+## First run
+
+1. Install and open RidePresence.
+2. Grant Notification Access so Android Media Sessions can expose YouTube Music playback metadata.
+3. Sign in using the inherited Orbit account flow and enable presence sharing on the home screen.
+4. Open **Start motorcycle touring**, enter a destination, and grant precise location permission.
+5. Accept Google's Navigation SDK terms when prompted.
+6. For more reliable navigation while the screen is off, open Android **App info → Permissions → Location** and choose **Allow all the time** when available. Google recommends this for background navigation accuracy on Android 14 and later. The Navigation SDK contributes the background-location permission through manifest merging, but the user still controls whether it is granted.
+7. Start navigation. The app displays current location, reached/total distance, remaining distance, percentage and ETA. The touring Rich Presence also appends the currently playing media track when available.
+
+The app does not collect or send a live-map URL. Location labels and route state are held locally and placed into the Discord activity while a touring session is active. Remember that Discord activity visibility depends on your Discord privacy and server settings.
+
+## Motorcycle routing notice
+
+Google's `TWO_WHEELER` route mode is intended for motorized two-wheeled vehicles such as motorcycles and scooters. Motorcycle routes may not always be optimal or available for every road. Always follow traffic signs, local restrictions and your own judgment; do not interact with the phone while riding. Stop safely before changing the destination or using the app.
+
+## Discord transport status — important
+
+This fork currently retains the inherited Orbit Discord Gateway and user-account token login so the initial touring signal can flow through the existing presence engine. The upstream Orbit README explicitly warns that automating a normal Discord user account is against Discord's Terms of Service. **This inherited transport is not the official Discord Social SDK RPC integration and should be treated as a temporary development blocker, not a recommended production setup.** Before public distribution or routine use, replace it with the official Discord Social SDK Android RPC flow and remove the inherited user-token login and storage.
+
+## Upstream and licensing
+
+This project is a fork of [shedaniel/orbit-rpc](https://github.com/shedaniel/orbit-rpc). Keep the upstream license, copyright notices, font license and attribution files intact when modifying or redistributing the project.

@@ -3,6 +3,7 @@ package me.shedaniel.discordrpc.core.rules
 import me.shedaniel.discordrpc.core.model.ActivityType
 import me.shedaniel.discordrpc.core.model.MediaKind
 import me.shedaniel.discordrpc.core.model.StatusDisplay
+import me.shedaniel.discordrpc.core.model.TOURING_PACKAGE_NAME
 
 object DefaultRules {
     const val GAMES = "builtin.games"
@@ -10,6 +11,23 @@ object DefaultRules {
     const val VIDEO = "builtin.video"
     const val PODCAST = "builtin.podcast"
     const val APPS = "builtin.apps"
+    const val TOURING = "builtin.touring"
+
+    val touring = Rule(
+        id = TOURING,
+        name = "Motorcycle Touring",
+        builtIn = true,
+        glyph = "game",
+        trigger = Trigger.App(packages = setOf(TOURING_PACKAGE_NAME)),
+        template = ActivityTemplate(
+            type = ActivityType.PLAYING,
+            name = "Motorcycle Touring",
+            details = "{details}",
+            state = "{state}",
+            timestamps = TimestampMode.ELAPSED,
+            statusDisplay = StatusDisplay.DETAILS,
+        ),
+    )
 
     val games = Rule(
         id = GAMES,
@@ -86,7 +104,6 @@ object DefaultRules {
         ),
     )
 
-    /** Apps the user explicitly picked to show while open (non-games). */
     val apps = Rule(
         id = APPS,
         name = "Apps",
@@ -102,6 +119,5 @@ object DefaultRules {
         ),
     )
 
-    /** Priority order: first wins. */
-    val all = listOf(games, music, podcast, video, apps)
+    val all = listOf(touring, games, music, podcast, video, apps)
 }

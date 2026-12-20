@@ -23,9 +23,9 @@ import me.shedaniel.discordrpc.sources.ForegroundAppSource
 import me.shedaniel.discordrpc.sources.MediaSessionSource
 import me.shedaniel.discordrpc.sources.SpotifyAuth
 import me.shedaniel.discordrpc.sources.SpotifyConnectSource
+import me.shedaniel.discordrpc.sources.TouringSource
 import java.io.File
 
-/** Manual dependency graph; one per process. */
 class AppGraph(val context: Context) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -50,6 +50,7 @@ class AppGraph(val context: Context) {
 
     private val profileHolder = MutableStateFlow<NetworkProfile?>(null)
     val spotifySource = SpotifyConnectSource(context, http, spotifyAuth, settingsStore.state, profileHolder, mediaSource.signals, scope)
+    val touringSource = TouringSource(mediaSource.signals, scope)
 
     val engine = PresenceEngine(
         scope = scope,
@@ -57,13 +58,12 @@ class AppGraph(val context: Context) {
         rules = rulesStore.state,
         tokens = tokens,
         conditions = networkMonitor.conditions,
-        sources = listOf(mediaSource, foregroundSource, spotifySource),
+        sources = listOf(mediaSource, foregroundSource, spotifySource, touringSource),
         session = gateway,
         resolver = assets,
     )
 
     init {
-        // Feed the engine's network profile to the Spotify poller.
         scope.launch { engine.profile.collect { profileHolder.value = it } }
     }
 }
