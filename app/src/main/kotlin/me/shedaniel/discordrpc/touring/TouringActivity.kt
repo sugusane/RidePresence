@@ -48,9 +48,14 @@ class TouringActivity : FragmentActivity() {
     private var lastGeocodeAtMs = 0L
     private var lastGeocodeLocation: Location? = null
 
-    private val permissionRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) initializeNavigation()
-        else progressText.text = "Precise location permission is required for navigation."
+    private val permissionRequest = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { result ->
+        if (result[Manifest.permission.ACCESS_FINE_LOCATION] == true) {
+            initializeNavigation()
+        } else {
+            progressText.text = "Precise location permission is required for motorcycle navigation."
+        }
     }
 
     private val remainingListener = Navigator.RemainingTimeOrDistanceChangedListener {
@@ -108,7 +113,12 @@ class TouringActivity : FragmentActivity() {
         pendingDestination = destination
 
         if (!hasFineLocationPermission()) {
-            permissionRequest.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+            permissionRequest.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                ),
+            )
             return
         }
         if (navigator == null) {
