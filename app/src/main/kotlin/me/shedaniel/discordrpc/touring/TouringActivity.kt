@@ -86,7 +86,9 @@ class TouringActivity : FragmentActivity() {
             resolveLocation(location)
         }
 
-        override fun onRawLocationUpdate(location: Location) = Unit
+        override fun onRawLocationUpdate(location: Location) {
+            resolveLocation(location)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -279,7 +281,7 @@ class TouringActivity : FragmentActivity() {
                         .getFromLocation(location.latitude, location.longitude, 1)
                         ?.firstOrNull()
                     address?.let {
-                        listOfNotNull(it.subLocality, it.locality, it.subAdminArea)
+                        listOfNotNull(it.thoroughfare, it.subThoroughfare, it.subLocality, it.locality, it.subAdminArea)
                             .distinct()
                             .joinToString(", ")
                             .ifBlank { it.getAddressLine(0) }
