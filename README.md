@@ -29,7 +29,7 @@ RidePresence is an Android motorcycle-touring companion based on [Orbit RPC](htt
    MAPS_API_KEY=YOUR_RESTRICTED_API_KEY
    ```
 
-5. The debug application ID is `me.shedaniel.discordrpc.debug`. Use the debug SHA-1 from:
+5. The debug application ID is `dev.sugusane.ridepresence.debug`. Use the debug SHA-1 from:
 
    ```powershell
    .\gradlew.bat signingReport
