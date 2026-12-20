@@ -25,10 +25,10 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - uses: gradle/actions/setup-gradle@v4
-      - name: Unit tests and debug build
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PappVersionCode=$(git rev-list --count HEAD)
+      - name: Unit tests and optimized release build
+        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease -PappVersionCode=$(git rev-list --count HEAD)
       - uses: actions/upload-artifact@v4
         with:
-          name: ridepresence-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: ridepresence-release
+          path: app/build/outputs/apk/release/*.apk
           retention-days: 7
