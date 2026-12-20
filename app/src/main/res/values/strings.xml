@@ -3,12 +3,14 @@
     <string name="app_name">RidePresence</string>
     <string name="home_start_touring">Start motorcycle touring</string>
 
+    <!-- Activity verbs (%1$s = activity name) -->
     <string name="verb_playing">Playing %1$s</string>
     <string name="verb_listening">Listening to %1$s</string>
     <string name="verb_watching">Watching %1$s</string>
     <string name="verb_streaming">Streaming %1$s</string>
-    <string name="verb_competing">Competing %1$s</string>
+    <string name="verb_competing">Competing in %1$s</string>
 
+    <!-- Notification -->
     <string name="notif_channel">Presence</string>
     <string name="notif_idle_title">Nothing shared</string>
     <string name="notif_paused_title">Paused</string>
@@ -22,6 +24,7 @@
     <string name="pause_data_saver">Data Saver is on</string>
     <string name="pause_token">Sign in again</string>
 
+    <!-- Quick settings tile -->
     <string name="tile_on">On</string>
     <string name="tile_off">Off</string>
 </resources>
