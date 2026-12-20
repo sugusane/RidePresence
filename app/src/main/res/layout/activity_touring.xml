@@ -41,6 +41,13 @@
         </LinearLayout>
 
         <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="6dp"
+            android:text="Motorcycle routes may be imperfect. Follow road signs and local restrictions; do not use the phone while riding."
+            android:textAppearance="?android:attr/textAppearanceSmall" />
+
+        <TextView
             android:id="@+id/touring_progress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
