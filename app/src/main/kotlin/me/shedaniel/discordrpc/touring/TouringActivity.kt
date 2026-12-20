@@ -77,6 +77,7 @@ class TouringActivity : FragmentActivity() {
             )
             stopLocationUpdates()
             navigator?.stopGuidance()
+            navigator?.clearDestinations()
             progressText.text = "Arrived at $currentDestination."
         }
     }
@@ -297,6 +298,7 @@ class TouringActivity : FragmentActivity() {
 
     private fun stopTouring() {
         navigator?.stopGuidance()
+        navigator?.clearDestinations()
         unregisterNavigationListeners()
         stopLocationUpdates()
         graph.touringSource.finish()
@@ -317,7 +319,11 @@ class TouringActivity : FragmentActivity() {
     }
 
     override fun onDestroy() {
-        if (isFinishing) stopTouring()
+        if (isFinishing) {
+            stopTouring()
+            navigator?.cleanup()
+            navigator = null
+        }
         super.onDestroy()
     }
 }
