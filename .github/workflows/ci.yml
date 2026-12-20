@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, ridepresence-dev]
   pull_request:
 
 concurrency:
@@ -27,6 +27,6 @@ jobs:
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PappVersionCode=$(git rev-list --count HEAD)
       - uses: actions/upload-artifact@v4
         with:
-          name: orbit-debug
+          name: ridepresence-debug
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 7
