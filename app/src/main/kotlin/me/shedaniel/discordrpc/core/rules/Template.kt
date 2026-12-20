@@ -1,14 +1,7 @@
 package me.shedaniel.discordrpc.core.rules
 
-/**
- * Minimal template language:
- *  - `{name}` is replaced by the value of `name` (empty when missing).
- *  - `[ ... ]` is an optional section; it is dropped when any placeholder inside it is empty.
- *  - `\[`, `\]`, `\{` escape literal brackets.
- * Whitespace is collapsed and trimmed afterwards.
- */
 object Template {
-    val placeholders = listOf("title", "artist", "album", "app", "device", "kind")
+    val placeholders = listOf("title", "artist", "album", "app", "device", "kind", "details", "state")
 
     fun render(template: String, values: Map<String, String?>): String {
         if (template.isEmpty()) return ""
@@ -17,7 +10,6 @@ object Template {
         return out.toString().replace(Regex("\\s+"), " ").trim()
     }
 
-    /** Returns false if a placeholder was empty. */
     private fun renderInto(t: String, from: Int, to: Int, values: Map<String, String?>, out: StringBuilder): Boolean {
         var ok = true
         var i = from
